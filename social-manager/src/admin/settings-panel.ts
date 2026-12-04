@@ -69,7 +69,7 @@ function settingsPage(d: RuleDefaults, errors: Record<string, string>, flash?: s
       <span class="hint">Optional. Fill it in if most of your posts send the same link.</span>${err("link")}</label>
     <label class="${cls("dm")}"><span>DM</span>
       <textarea name="dm" maxlength="${LIMITS.dm}" required>${d.dm}</textarea>
-      <span class="hint">Write <code>{link}</code> where the link goes.</span>${err("dm")}</label>
+      <span class="hint">Write <code>{link}</code> where the link goes, or leave it out to send no link.</span>${err("dm")}</label>
   </div>
 
   <div class="group"><p class="group-title">Public reply</p>

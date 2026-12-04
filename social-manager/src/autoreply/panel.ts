@@ -24,6 +24,7 @@ import {
   createRule,
   deleteAccount,
   deleteRule,
+  dmAttempts,
   getAccount,
   getRule,
   listAccounts,
@@ -37,6 +38,7 @@ import {
   type StoredRule,
 } from "./db";
 import { BUILT_IN, ruleDefaults, type RuleDefaults } from "./defaults";
+import { limitReport, limitsPanel, LOOKBACK_MS } from "./limits";
 import { matchComment, validateRule, LIMITS, type RuleInput } from "./rules";
 
 const baseOf = (n: Network) => `/admin/${n}`;
@@ -210,10 +212,11 @@ async function accountPage(url: URL, env: Env, account: Account, viewer: Viewer,
   const after = url.searchParams.get("after") ?? undefined;
   const client = info.client(env, account);
 
-  const [rules, counts, events, mediaResult] = await Promise.all([
+  const [rules, counts, events, attempts, mediaResult] = await Promise.all([
     listRules(env, account),
     sentCountsByRule(env, account),
     recentEvents(env, account),
+    dmAttempts(env, account, LOOKBACK_MS),
     client.posts(after).then(
       (r) => ({ ok: true as const, r }),
       (err: unknown) => ({ ok: false as const, err }),
@@ -253,6 +256,11 @@ async function accountPage(url: URL, env: Env, account: Account, viewer: Viewer,
 ${graphAlert}
 
 <section>
+  <div class="section-head"><h2>Sending limits</h2><p>DMs sent and refused by Meta. Refreshes when you reload the page.</p></div>
+  ${limitsPanel(limitReport(attempts))}
+</section>
+
+<section class="section">
   <div class="section-head"><h2>Auto-replies</h2><p>Comments and DMs that match a keyword get your link.</p></div>
   ${rulesList}
 </section>
@@ -590,10 +598,10 @@ ${aside}
 
   <div class="group"><p class="group-title">Message</p>
     <label class="${cls("link")}"><span>Link</span>
-      <input type="url" name="link" value="${input.link}" placeholder="https://" maxlength="${LIMITS.link}" required>${err("link")}</label>
+      <input type="url" name="link" value="${input.link}" placeholder="https://" maxlength="${LIMITS.link}">${err("link")}</label>
     <label class="${cls("dm")}"><span>DM</span>
       <textarea name="dm" maxlength="${LIMITS.dm}" required>${input.dm}</textarea>
-      <span class="hint">Write <code>{link}</code> where the link goes. Each person gets this once per ${info.postNoun} every 30 days.</span>${err("dm")}</label>
+      <span class="hint">Write <code>{link}</code> where the link goes, or leave it out to send no link (e.g. "Check our bio"). Each person gets this once per ${info.postNoun} every 30 days.</span>${err("dm")}</label>
   </div>
 
   ${isReel && info.buttons

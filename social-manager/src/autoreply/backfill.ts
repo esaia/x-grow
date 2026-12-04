@@ -18,7 +18,8 @@ import type { Env } from "../env";
 import { log } from "../log";
 import { GraphError } from "../meta";
 import { NETWORKS, type NetComment } from "../networks";
-import { claimSent, recordEvent, releaseSent, sentUserIds, type Account, type StoredRule } from "./db";
+import { claimSent, dmAttempts, recordEvent, releaseSent, sentUserIds, type Account, type StoredRule } from "./db";
+import { limitReport, limitsNote, LOOKBACK_MS } from "./limits";
 import { sendFirstDm } from "./handle";
 import { matchComment, pickPublicReply, type Rule } from "./rules";
 
@@ -132,6 +133,7 @@ export async function pastCommentsPage(
   }
 
   let s: Scan;
+  const limits = dmAttempts(env, account, LOOKBACK_MS).then(limitReport, () => null);
   try {
     s = await scan(env, account, rule);
   } catch (err) {
@@ -190,6 +192,7 @@ export async function pastCommentsPage(
   per comment, within 7 days of it.</p></div>
   <span class="chip chip-accent">${s.eligible.length} can still get it</span></div>
 ${report ?? ""}
+${s.eligible.length ? limitsNote(await limits) : ""}
 ${skipped.length ? html`<p class="small muted" style="margin:-16px 0 24px">Skipped: ${skipped.join(" · ")}.</p>` : ""}
 ${s.truncated ? html`<p class="small muted" style="margin:-16px 0 24px">Showing the newest ${MAX_PAGES * 50} comments.</p>` : ""}
 ${list}`,
@@ -243,7 +246,7 @@ export async function sendPastComments(
     } catch (err) {
       await releaseSent(env, rule.mediaId!, userId, commentId);
       const msg = err instanceof GraphError ? err.advice : err instanceof Error ? err.message : String(err);
-      await recordEvent(env, { ...base, kind: "comment_dm", ok: false, error: msg });
+      await recordEvent(env, { ...base, kind: "comment_dm", ok: false, error: msg, limited: err instanceof GraphError && err.isRateLimit });
       // Account-wide problems: the rest would fail the same way. Stop and say so once.
       if (err instanceof GraphError && (err.isRateLimit || err.isAuthError || err.isMessagingDisabled)) {
         stopped = msg;

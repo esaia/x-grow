@@ -90,6 +90,11 @@ export function errorText(err: unknown): string {
   return err instanceof GraphError ? err.advice : String(err);
 }
 
+/** The event fields of a failed send: the panel's wording, and whether Meta was rate limiting. */
+export function failure(err: unknown) {
+  return { ok: false, error: errorText(err), limited: err instanceof GraphError && err.isRateLimit };
+}
+
 /**
  * The comment's DM: the link, or the opener with its button. Meta's docs only
  * show text for private replies, so if a button is refused the link goes as
@@ -222,7 +227,7 @@ export async function handleComment(env: Env, account: Account, c: IncomingComme
       ...matchInfo,
       ...errorFields(err),
     });
-    await recordEvent(env, { ...base, kind: "comment_dm", ok: false, error: errorText(err) });
+    await recordEvent(env, { ...base, kind: "comment_dm", ...failure(err) });
     return; // no "Sent!" reply for a DM that didn't go out
   }
 
@@ -235,7 +240,7 @@ export async function handleComment(env: Env, account: Account, c: IncomingComme
   } catch (err) {
     // The DM went out, which is what matters. Keep the claim.
     log.error(`${ev}.public_reply_failed`, { ...ctx, ...errorFields(err) });
-    await recordEvent(env, { ...base, kind: "public_reply", ok: false, text: reply, error: errorText(err) });
+    await recordEvent(env, { ...base, kind: "public_reply", text: reply, ...failure(err) });
   }
 }
 
@@ -292,7 +297,7 @@ export async function handleDm(env: Env, account: Account, m: IncomingDm) {
       ...matchInfo,
       ...errorFields(err),
     });
-    await recordEvent(env, { ...base, ok: false, error: errorText(err) });
+    await recordEvent(env, { ...base, ...failure(err) });
   }
 }
 
@@ -345,6 +350,6 @@ export async function handlePostback(env: Env, account: Account, p: IncomingPost
   } catch (err) {
     await releaseDm(env, p.mid);
     log.error(`${ev}.failed`, { ...ctx, rule: rule.name, ...errorFields(err) });
-    await recordEvent(env, { ...base, kind: "link_dm", ok: false, error: errorText(err) });
+    await recordEvent(env, { ...base, kind: "link_dm", ...failure(err) });
   }
 }

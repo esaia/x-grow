@@ -251,6 +251,26 @@ h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.025em}
 .dot-on{background:var(--on);box-shadow:0 0 0 3px color-mix(in oklab,var(--on) 18%,transparent)}
 .dot-off{background:var(--faint)}
 .dot-bad{background:var(--danger);box-shadow:0 0 0 3px color-mix(in oklab,var(--danger) 18%,transparent)}
+.dot-warn{background:var(--glow);box-shadow:0 0 0 3px color-mix(in oklab,var(--glow) 18%,transparent)}
+.limits{display:grid;gap:26px;padding:26px 28px}
+.limits-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.limits-state p{margin:10px 0 0;max-width:46ch;font-size:14px;line-height:1.5}
+.meter-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.meter-label b{color:var(--ink)}
+.meter{height:10px;border-radius:9999px;background:color-mix(in oklab,var(--ink) 8%,transparent);overflow:hidden}
+.meter span{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.meter.warn span{background:var(--glow)}.meter.over span{background:var(--danger)}
+.meter + .hint{margin:10px 0 0}
+.bars{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;height:110px}
+.bars .col{display:flex;flex-direction:column-reverse;border-radius:5px;overflow:hidden;background:color-mix(in oklab,var(--ink) 4%,transparent)}
+.bars .seg{display:block;flex:none}
+.bars .sent,.key.sent{background:var(--accent)}.bars .blocked,.key.blocked{background:var(--danger)}
+.axis{display:flex;justify-content:space-between;margin-top:8px;color:var(--faint);font-size:12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12.5px}
+.key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.limits-lost{padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+.limits-lost ul{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.limits-lost b{color:var(--ink)}
 .chip-accent{border-color:color-mix(in oklab,var(--accent) 35%,transparent);color:var(--accent)}
 
 .flash{display:flex;align-items:center;gap:10px;width:fit-content;margin:0 0 28px;padding:10px 16px 10px 14px;border-radius:9999px;

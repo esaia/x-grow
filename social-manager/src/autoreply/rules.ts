@@ -101,14 +101,16 @@ export function validateRule(
   else if (keywords.length === 0 && !anyComment)
     errors.keywords = isReel ? 'Add a keyword, or tick "Reply to every comment".' : "Add at least one keyword.";
 
+  // The link is optional: a DM without {link} (e.g. "Check our bio") sends no link,
+  // which also keeps it clear of Instagram's spam filter for repeated links.
   const link = input.link.trim();
-  if (!link) errors.link = "Add the link to send.";
-  else if (link.length > LIMITS.link) errors.link = `At most ${LIMITS.link} characters.`;
+  const dm = input.dm.trim();
+  if (!link) {
+    if (dm.includes("{link}")) errors.link = "Add the link, or take {link} out of the DM.";
+  } else if (link.length > LIMITS.link) errors.link = `At most ${LIMITS.link} characters.`;
   else if (!isHttpsUrl(link)) errors.link = "Use a full https:// link.";
 
-  const dm = input.dm.trim();
   if (!dm) errors.dm = "Write the message to send.";
-  else if (!dm.includes("{link}")) errors.dm = "Put {link} where the link should go.";
   else if (renderLength(dm, link) > LIMITS.dm)
     errors.dm = `With the link filled in this is over Instagram's ${LIMITS.dm}-character limit.`;
 

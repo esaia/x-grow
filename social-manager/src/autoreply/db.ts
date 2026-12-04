@@ -284,6 +284,8 @@ export interface EventInput {
   text?: string;
   keyword?: string;
   error?: string;
+  /** Meta refused it for going over a rate limit (see limits.ts). */
+  limited?: boolean;
   /** The person who triggered it by hand (past comments); empty for automatic replies. */
   actor?: string;
 }
@@ -305,8 +307,8 @@ export interface EventRow {
 
 export async function recordEvent(env: Env, e: EventInput) {
   await env.DB.prepare(
-    `INSERT INTO events (at, network, account_id, kind, ok, rule_id, media_id, username, text, keyword, error, actor)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO events (at, network, account_id, kind, ok, rule_id, media_id, username, text, keyword, error, actor, limited)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       now(),
@@ -321,8 +323,20 @@ export async function recordEvent(env: Env, e: EventInput) {
       e.keyword ?? null,
       e.error ? e.error.slice(0, 500) : null,
       e.actor ?? null,
+      e.limited ? 1 : 0,
     )
     .run();
+}
+
+/** Every DM attempt (not public replies) since `sinceMs` ago, oldest first: the input of limits.ts. */
+export async function dmAttempts(env: Env, a: Pick<Account, "network" | "id">, sinceMs: number) {
+  const { results } = await env.DB.prepare(
+    `SELECT at, kind, ok, limited FROM events
+     WHERE network = ? AND account_id = ? AND at >= ? AND kind != 'public_reply' ORDER BY at`,
+  )
+    .bind(a.network, a.id, ago(sinceMs))
+    .all<{ at: string; kind: EventInput["kind"]; ok: number; limited: number }>();
+  return results;
 }
 
 export async function recentEvents(env: Env, a: Pick<Account, "network" | "id">, limit = 30): Promise<EventRow[]> {

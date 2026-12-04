@@ -64,10 +64,21 @@ describe("validateRule", () => {
     });
   });
 
-  it("requires {link} in the DM, an https link and a name", () => {
+  it("requires an https link and a name", () => {
     const r = validateRule(input({ dm: "hello", link: "http://x.com", name: " " }), true);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["dm", "link", "name"]);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["link", "name"]);
+  });
+
+  it("lets the DM go without a link, but not {link} without one", () => {
+    const noLink = validateRule(input({ dm: "Check our bio", link: "" }), true);
+    expect(noLink.ok).toBe(true);
+    if (noLink.ok) expect(renderDm(noLink.rule)).toBe("Check our bio");
+    // A saved link the DM doesn't use is simply not sent.
+    expect(validateRule(input({ dm: "Check our bio" }), true).ok).toBe(true);
+    const missing = validateRule(input({ dm: "Here {link}", link: " " }), true);
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.errors.link).toMatch(/take \{link\} out/);
   });
 
   it("requires a keyword unless 'every comment' is on, which only Reels have", () => {

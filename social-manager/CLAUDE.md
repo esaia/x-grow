@@ -78,6 +78,10 @@ Views come from `/{media-id}/insights?metric=views`, which needs `instagram_mana
 - **Button refused → plain-text link** (`sendFirstDm`): Meta's private-reply docs only show text, so a refused template must not cost anyone their DM. Account-wide errors are not retried.
 - Facebook has `buttons: false`: Pages can't tell followers, and the Page webhook isn't subscribed to postbacks.
 
+## Sending limits
+
+`src/autoreply/limits.ts` builds the account page's limits panel from `events` (`limited` = Meta refused it as a rate limit, migration 0006). Everything in it is observed, not Meta's numbers: Meta publishes no Instagram DM throttle, and `x-business-use-case-usage` stayed at 1% while DMs were being refused. Keep the wording honest ("about", "should clear"); don't hard-code a published limit as if it applied.
+
 ## Facebook Pages
 
 - **Login:** a separate Facebook Login for Business configuration (Page assets, `FB_LOGIN_CONFIG_ID`). `/me/accounts` turns the system-user token into Page tokens, with `/me/assigned_pages` as a fallback.

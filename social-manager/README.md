@@ -262,7 +262,14 @@ first match wins. A DM is never answered with another account's link, and
 
 - **One DM per person per Reel for 30 days** (the `ig_sent` table; the claim is atomic, so two simultaneous comments can't both get a DM). A second comment from the same person is ignored, so there's no second public reply either.
 - **No "Sent!" without a sent DM.** The public reply is posted only after the private reply succeeds.
-- **Rate limits are logged and skipped** (`instagram.comment.rate_limited_skipped`). The dedup claim is released, so the person gets the link if they comment again later.
+- **Rate limits are logged and skipped** (`instagram.comment.rate_limited_skipped`). The dedup claim is released, so the person gets the link if they comment again later, or from Past comments.
+- **Sending limits panel** (account page, top). Meta doesn't publish its Instagram DM throttle, and its usage headers don't show it, so the panel measures it from the activity log (`events.limited`, migration 0006):
+  - **Limit:** the most DMs that got through in the hour before Meta started refusing, over the last 2 days. On 2026-11-30 that was 43, after which about 30 an hour still got through, mixed with refusals.
+  - **When it clears:** an estimate, an hour after the last refusal.
+  - **Last 24 hours:** a bar per hour, sent and refused.
+  - **What was lost:** refused comment DMs wait in Past comments; refused links after a button tap need the person to tap again.
+
+  Past comments also warns before you send into a limit.
 - **A daily cron cleans up:** dedup rows past 30 days, DM ids past 1 day, activity past 90 days.
 - **Your own comments are ignored**, including the Worker's own public replies, which come back as webhooks.
 - **Instagram's rules:** one private reply per comment, only within 7 days of the comment. It lands in **Requests** if they don't follow you. Follow-ups are allowed only after they reply, and only within 24h. DM replies must go out within 24h of their message.

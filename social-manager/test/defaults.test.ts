@@ -21,10 +21,7 @@ describe("rule defaults", () => {
 
   it("are checked like an auto-reply, but the link may stay empty", () => {
     expect(validateDefaults(BUILT_IN)).toEqual({});
-    expect(Object.keys(validateDefaults({ ...BUILT_IN, dm: "no link here", link: "http://insecure" })).sort()).toEqual([
-      "dm",
-      "link",
-    ]);
+    expect(Object.keys(validateDefaults({ ...BUILT_IN, dm: "", link: "http://insecure" })).sort()).toEqual(["dm", "link"]);
     expect(validateDefaults({ ...BUILT_IN, buttonFirst: true, button: "x".repeat(21) })).toHaveProperty("button");
   });
 });
