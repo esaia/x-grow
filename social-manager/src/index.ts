@@ -13,7 +13,7 @@
  *
  * <network> is instagram or facebook (see NETWORKS in networks.ts).
  */
-import { currentViewer, handleLogin, handleLogout, loginPage, sameOrigin, type Viewer } from "./admin/auth";
+import { currentViewer, handleLogin, handleLogout, loginPage, safeNext, sameOrigin, type Viewer } from "./admin/auth";
 import { VIEWER_SLOT, redirect, viewerNav } from "./admin/html";
 import { handleSettings } from "./admin/settings-panel";
 import { handleAccount, handleUsers } from "./admin/users-panel";
@@ -70,7 +70,12 @@ export default {
 
 async function admin(request: Request, url: URL, path: string, env: Env): Promise<Response> {
   const method = request.method;
-  if (path === "/admin/login") return method === "POST" ? handleLogin(request, url, env) : loginPage(url);
+  if (path === "/admin/login") {
+    if (method === "POST") return handleLogin(request, url, env);
+    // Already logged in: go where the login would have sent them.
+    if (await currentViewer(request, env)) return redirect(safeNext(url.searchParams.get("next")));
+    return loginPage(url);
+  }
 
   const parts = path.split("/").filter(Boolean); // ["admin", ...]
   const api = parts[1] === "api";

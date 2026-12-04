@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkSession, makeSession, sameOrigin } from "../src/admin/auth";
+import { checkSession, makeSession, safeNext, sameOrigin } from "../src/admin/auth";
 import { hashPassword, verifyPassword } from "../src/admin/users";
 import { html, raw } from "../src/admin/html";
 
@@ -82,5 +82,15 @@ describe("sameOrigin", () => {
     expect(sameOrigin(req({ Origin: "https://sm.example" }), url)).toBe(true);
     expect(sameOrigin(req({ Origin: "https://evil.example" }), url)).toBe(false);
     expect(sameOrigin(req({ Origin: "null" }), url)).toBe(false);
+  });
+});
+
+describe("safeNext", () => {
+  it("only sends people back into the admin panel", () => {
+    expect(safeNext("/admin")).toBe("/admin");
+    expect(safeNext("/admin/instagram/123?tab=rules")).toBe("/admin/instagram/123?tab=rules");
+    expect(safeNext(null)).toBe("/admin");
+    expect(safeNext("https://evil.example/admin")).toBe("/admin");
+    expect(safeNext("//evil.example")).toBe("/admin");
   });
 });

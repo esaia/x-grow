@@ -129,7 +129,7 @@ export function sameOrigin(request: Request, url: URL): boolean {
 }
 
 /** Only redirect back into the admin panel, never to another site. */
-function safeNext(next: string | null): string {
+export function safeNext(next: string | null): string {
   return next && /^\/admin(\/[\w\-./%?=&]*)?$/.test(next) && !next.startsWith("//") ? next : "/admin";
 }
 
